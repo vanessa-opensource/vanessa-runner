@@ -176,9 +176,10 @@ vrunner test vanessa [опции]
 | Опция | Переменная окружения | Описание |
 |-------|---------------------|----------|
 | `--feature-path` | `VRUNNER_FEATUREPATH` | Каталог с фичами или файл `.feature`; поддерживается макрос `$addRoot`. Несовместим с `--ordinaryapp` |
-| `--bddrunner-path` | `VRUNNER_PATHVANESSA` | Путь к `bddRunner.epf` (по умолчанию из vanessa-add) |
+| `--bddrunner-path` | `VRUNNER_PATHVANESSA` | Путь к `bddRunner.epf` (по умолчанию из vanessa-add) или к обработке Vanessa Automation |
 | `--vanessasettings` | `VRUNNER_VANESSASETTINGS` | Файл настроек Vanessa-ADD (`VBParams`); относительный путь и макросы `$workspaceRoot`/`$workspace` разрешаются от `--workspace` |
 | `--workspace` | `VRUNNER_WORKSPACE` | Папка проекта (`workspaceRoot`), по умолчанию - текущий каталог |
+| `--scenario` | - | Имя сценария для выполнения; можно указать несколько раз. Только для Vanessa Automation |
 | `--tags-ignore` | - | Теги игнорирования фич (`TagsIgnore`) |
 | `--tags-filter` | - | Теги фильтрации фич (`TagsFilter`) |
 | `--additional-keys` | - | Дополнительные параметры, передаваемые в `/C` |
@@ -187,6 +188,8 @@ vrunner test vanessa [опции]
 > Общие опции: [подключение к ИБ](./common-options#подключение-к-информационной-базе), [платформа](./common-options#платформа), [запуск клиента](./common-options#запуск-клиента), [отчёты](./reports), [покрытие](./coverage), [файл настроек](./common-options#файл-настроек).
 
 Путь к фичам передаётся в Vanessa-ADD переменной окружения `VANESSA_FEATUREPATH` и переопределяет `КаталогФич` из файла настроек. Форматы `--report-format`: `junit`, `allure`, `cucumberjson`; для всех путь - каталог, поэтому `--report-path` обязателен. У `bddRunner.epf` нет ключей запуска для отчётов, поэтому vrunner накладывает их на настройки из `--vanessasettings` (исходный файл не меняется, опции командной строки перекрывают одноимённые настройки). Клиент запускается с ключом `/TESTMANAGER`.
+
+`--scenario` выполняет только перечисленные сценарии файла `.feature`, структура сценария - со всеми строками примеров. Имя сравнивается целиком, с учётом регистра. Отбор есть только у Vanessa Automation (`--bddrunner-path` указывает на `vanessa-automation-single.epf`): vrunner записывает имена в настройку `СписокСценариевДляВыполнения` (`scenariofilter`) копии файла настроек, одноимённая настройка из `--vanessasettings` перекрывается. С `bddRunner.epf` команда завершается ошибкой.
 
 ### Примеры
 
@@ -203,6 +206,14 @@ vrunner test vanessa \
   --feature-path ./features \
   --tags-filter "@smoke" \
   --tags-ignore "@wip"
+
+# Выбранные сценарии одной фичи (Vanessa Automation)
+vrunner test vanessa \
+  --ibconnection /F./ib \
+  --bddrunner-path ./tools/vanessa-automation-single.epf \
+  --feature-path ./features/Catalog.feature \
+  --scenario "Создание элемента" \
+  --scenario "Удаление элемента"
 
 # Одна фича и отчёты JUnit + Allure в каталог
 vrunner test vanessa \
