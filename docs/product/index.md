@@ -22,7 +22,7 @@ vrunner <группа> <подкоманда> [опции] [аргумент]
 | [`repo`](./команды/repo) | Операции с хранилищем конфигурации: create, bind, unbind, load, lock, unlock, commit, save-cf, create-user, copy-user |
 | [`cluster`](./команды/cluster) | Управление базой в кластере серверов: create, remove, info, session, jobs, process |
 | [`run`](./команды/run) | Запуск конфигуратора и 1С:Предприятия: designer, enterprise |
-| [`test`](./команды/test) | Запуск тестирования: xunit, yaxunit, vanessa |
+| [`test`](./команды/test) | Запуск тестирования: xunit, yaxunit, vanessa, vanessa-mcp |
 | [`validate`](./команды/validate) | Проверка конфигурации: syntax-check, edt |
 
 Общие для команд темы: [Общие опции](./команды/common-options), [Исходники в формате 1С:EDT](./команды/edt), [Отчёты о результатах](./команды/reports), [Сбор покрытия тестами](./команды/coverage).

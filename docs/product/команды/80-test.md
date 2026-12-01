@@ -4,7 +4,7 @@ title: test
 
 # test - Запуск тестов
 
-Запуск тестов 1С: модульных через [Vanessa-ADD](https://github.com/vanessa-opensource/vanessa-add) (xUnit) и [YAxUnit](https://github.com/bia-technologies/yaxunit), функциональных (BDD) через Vanessa-ADD.
+Запуск тестов 1С: модульных через [Vanessa-ADD](https://github.com/vanessa-opensource/vanessa-add) (xUnit) и [YAxUnit](https://github.com/bia-technologies/yaxunit), функциональных (BDD) через Vanessa-ADD и в открытом сеансе Vanessa Automation.
 
 ```bash
 vrunner test <подкоманда> [опции] [аргументы]
@@ -232,4 +232,78 @@ vrunner test vanessa \
 
 ```bash
 vrunner test yaxunit --ibconnection /F./ib --coverage-report ./build/coverage.xml
+```
+
+## vanessa-mcp
+
+Работа с уже открытым сеансом [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) через её сервер MCP. Сеанс не перезапускается между прогонами, поэтому повторный запуск сценария не тратит время на старт 1С:Предприятия и загрузку Vanessa Automation.
+
+```bash
+vrunner test vanessa-mcp <start|run|status|stop> [опции]
+```
+
+::: warning Подготовка ИБ
+Сервер MCP поднимает расширение [`client_mcp`](https://github.com/1c-neurofish/onec-client-mcp-devkit): оно должно быть загружено в базу менеджера тестирования под этим именем и активно. Нужна Vanessa Automation 1.2.043.47 или новее. Vanessa-ADD сервера MCP не имеет.
+:::
+
+Адрес сеанса у всех подкоманд задаётся одинаково:
+
+| Опция | Переменная окружения | Описание |
+|-------|---------------------|----------|
+| `--mcp-host` | `VRUNNER_VANESSA_MCP_HOST` | Компьютер с сеансом Vanessa Automation, по умолчанию `localhost` |
+| `--mcp-port` | `VRUNNER_VANESSA_MCP_PORT` | Порт сервера MCP, по умолчанию `9874` |
+
+### start
+
+Запускает на этом компьютере 1С:Предприятие в режиме менеджера тестирования (`/TESTMANAGER`) с Vanessa Automation и сервером MCP, дожидается ответа Vanessa Automation и возвращает управление. Сеанс остаётся открытым. Если сеанс по адресу уже отвечает, команда ничего не запускает.
+
+| Опция | Переменная окружения | Описание |
+|-------|---------------------|----------|
+| `--vanessa-path` | `VRUNNER_VANESSA_AUTOMATION_PATH` | Путь к обработке Vanessa Automation (`vanessa-automation-single.epf`) |
+| `--vanessasettings` | - | Файл настроек Vanessa Automation (`VBParams`). Настройки не должны запускать сценарии и завершать работу 1С:Предприятия |
+| `--start-timeout` | - | Сколько секунд ждать ответа Vanessa Automation, по умолчанию `120` |
+
+> Общие опции: [подключение к ИБ](./common-options#подключение-к-информационной-базе), [платформа](./common-options#платформа), [запуск клиента](./common-options#запуск-клиента), [файл настроек](./common-options#файл-настроек).
+
+### run
+
+Выполняет сценарии файла `.feature` в открытом сеансе и ждёт завершения прогона.
+
+| Опция | Переменная окружения | Описание |
+|-------|---------------------|----------|
+| `--feature-path` | - | Файл `.feature`; каталог не принимается. Обязательна |
+| `--scenario` | - | Имя сценария; по умолчанию выполняются все сценарии файла. Имя сравнивается целиком, с учётом регистра |
+| `--no-wait` | - | Не ждать завершения: вывести идентификатор прогона и вернуть управление |
+
+После завершения прогона команда выводит JSON: `runId` - идентификатор прогона, `isRunning`, `state` - состояние сеанса (`get_vanessa_automation_state`), `results` - результаты последнего выполненного сценария (`get_test_results`). Итог по всем сценариям прогона - в `state.currentScenario.counters`. Код возврата `1`, если есть упавшие сценарии или прогон остановлен; в этом случае после JSON выводится строка с ошибкой. С `--no-wait` выводятся только `runId` и `isRunning`.
+
+### status
+
+Выводит тот же JSON для последнего прогона сеанса.
+
+| Опция | Переменная окружения | Описание |
+|-------|---------------------|----------|
+| `--run-id` | - | Идентификатор прогона. Vanessa Automation хранит результаты только последнего прогона: если он другой, команда завершается ошибкой |
+
+### stop
+
+Останавливает выполнение сценариев. Сеанс остаётся открытым.
+
+### Примеры
+
+```bash
+# Открыть сеанс Vanessa Automation с сервером MCP
+vrunner test vanessa-mcp start \
+  --ibconnection /F./ib \
+  --vanessa-path ./tools/vanessa-automation-single.epf
+
+# Выполнить один сценарий и дождаться результата
+vrunner test vanessa-mcp run \
+  --feature-path ./features/Catalog.feature \
+  --scenario "Создание элемента"
+
+# Запустить файл целиком без ожидания, затем опросить и остановить
+vrunner test vanessa-mcp run --feature-path ./features/Catalog.feature --no-wait
+vrunner test vanessa-mcp status --run-id 3fa0d094-81e0-4911-b5e6-b3d4bf7a1e31
+vrunner test vanessa-mcp stop
 ```
