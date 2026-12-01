@@ -14,6 +14,7 @@ name: Прогрев кэшей 1С
 #   e2e-client.yml - matrix.v8_version x matrix.os
 #   e2e.yml        - matrix.v8_version (ubuntu-22.04)
 #   e2e-edt.yml    - env.V8_VERSION и env.EDT_VERSION (windows-latest)
+#   e2e-vanessa-mcp.yml - env.V8_VERSION (windows-latest)
 #   release.yml    - onec_version (ubuntu-22.04)
 # Ключ кэша собирается из типа, версии и ОС раннера, поэтому ОС здесь те же, что в тестах.
 

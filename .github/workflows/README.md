@@ -1,6 +1,6 @@
 # Модель запуска CI
 
-Единая для всех тестовых workflow: `unit-test.yml`, `qa.yml`, `e2e.yml`, `e2e-client.yml`, `e2e-edt.yml`.
+Единая для всех тестовых workflow: `unit-test.yml`, `qa.yml`, `e2e.yml`, `e2e-client.yml`, `e2e-edt.yml`, `e2e-vanessa-mcp.yml`.
 
 ## Триггеры
 
