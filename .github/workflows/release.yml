@@ -11,6 +11,7 @@ env:
 
 permissions:
   contents: write # публикация схемы настроек в релиз
+  id-token: write # OIDC id-token для доверенной публикации в хабе
 
 jobs:
   build:
@@ -108,11 +109,32 @@ jobs:
         with:
           files: build/vrunner-settings-schema.json
 
-      # Канал нужен только opm (вне ветки master он обязателен); хаб его не использует:
-      # версии помечаются тегами пакета по правилам в настройках пакета на хабе.
+      # Токена хаба в секретах нет: хаб проверяет OIDC id-token конвейера и сверяет
+      # репозиторий, файл workflow и тег с записью доверия на пакет.
       - name: Публикация в hub.oscript.io
+        if: github.event_name == 'release'
         shell: bash
         env:
-          GITHUB_OAUTH_TOKEN: ${{ secrets.OSHUB_TOKEN }}
-          OPM_HUB_CHANNEL: stable
-        run: opm push ${{ env.PACKAGE_MASK }}
+          HUB_URL: https://hub.oscript.io
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=( $PACKAGE_MASK )
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "::error::По маске '$PACKAGE_MASK' найдено файлов: ${#files[@]}, нужен ровно один"
+            exit 1
+          fi
+
+          id_token=$(curl -sSf -G "$ACTIONS_ID_TOKEN_REQUEST_URL" \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            --data-urlencode "audience=$HUB_URL" | jq -r '.value // empty')
+          if [ -z "$id_token" ]; then
+            echo "::error::GitHub не вернул id-token"
+            exit 1
+          fi
+          echo "::add-mask::$id_token"
+
+          curl -sS --fail-with-body -X POST "$HUB_URL/api/v1/pools/default/push" \
+            -H "OAUTH-TOKEN: $id_token" \
+            -H "FILE-NAME: ${files[0]}" \
+            --data-binary "@${files[0]}"
