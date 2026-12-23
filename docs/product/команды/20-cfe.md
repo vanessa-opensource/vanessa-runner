@@ -59,8 +59,11 @@ vrunner cfe decompile [опции] <OUT>
 | `--cfe-file` | `VRUNNER_CFE_FILE` | Путь к файлу `.cfe`. Если не задан - исходники выгружаются из базы `--ibconnection` |
 | `--extension-name` | `VRUNNER_EXTENSION_NAME` | Имя расширения (обязательна) |
 | `--temp-db` | - | Загружать `--cfe-file` во временную пустую ИБ, даже если задана `--ibconnection`: рабочая база не затрагивается. Без `--cfe-file` - ошибка |
+| `--sync` | - | Обновить имеющуюся выгрузку без очистки каталога: посторонние файлы, в том числе `.git`, сохраняются. Только с `--ibcmd` и форматом XML, в каталоге нужен `ConfigDumpInfo.xml` |
 
 Общие опции: [подключение к ИБ](./common-options#подключение-к-информационной-базе), [ibcmd](./common-options#конфигуратор-или-ibcmd), [платформа](./common-options#платформа), [СУБД](./common-options#опции-субд), [формат исходников](./common-options#формат-исходников), [--settings](./common-options#файл-настроек).
+
+Без `--sync` режим `--ibcmd` перед выгрузкой удаляет каталог `OUT` целиком, вместе с `.git` и другими посторонними файлами. Если `ConfigDumpInfo.xml` нет или платформа требует полную выгрузку, команда с `--sync` завершается ошибкой, каталог не очищается.
 
 ```bash
 # Разобрать cfe в XML-исходники
@@ -68,6 +71,9 @@ vrunner cfe decompile --ibcmd --cfe-file ./build/MyExtension.cfe --extension-nam
 
 # Выгрузить исходники установленного расширения из базы
 vrunner cfe decompile --extension-name MyExtension --ibconnection /FD:/bases/work ./extensions/MyExtension/src
+
+# Обновить ранее выгруженные исходники расширения, не трогая посторонние файлы
+vrunner cfe decompile --ibcmd --sync --extension-name MyExtension --ibconnection /FD:/bases/work ./extensions/MyExtension/src
 ```
 
 ## load
